@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { GenresService } from './genres.service';
 import { CreateGenreDto } from './dto/create-genre.dto.js';
+import { UpdateGenreDto } from './dto/update-genre.dto.js';
 
 @Controller('genres')
 export class GenresController {
@@ -37,7 +38,7 @@ export class GenresController {
   @Patch(':id')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() body: CreateGenreDto,
+    @Body() body: UpdateGenreDto,
   ) {
     return this.genresService.update(id, body.name);
   }

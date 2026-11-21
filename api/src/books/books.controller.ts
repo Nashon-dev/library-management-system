@@ -1,4 +1,3 @@
-
 import {
   Controller,
   Get,
@@ -9,22 +8,29 @@ import {
   Param,
   Query,
   ParseIntPipe,
+  UseGuards,
 } from '@nestjs/common';
+
 import { BooksService } from './books.service';
 import { CreateBookDto } from './dto/create-book.dto.js';
 import { UpdateBookDto } from './dto/update-book.dto.js';
+
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/roles.decorator';
+import { Role } from '../generated/prisma/enums';
 
 @Controller('books')
 export class BooksController {
   constructor(private readonly booksService: BooksService) {}
 
-  // Create a new book
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
   create(@Body() body: CreateBookDto) {
     return this.booksService.create(body);
   }
 
-  // Retrieve books with search, filtering and pagination
   @Get()
   findAll(
     @Query('search') search?: string,
@@ -40,14 +46,14 @@ export class BooksController {
     });
   }
 
-  // Retrieve one book by ID
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.findOne(id);
   }
 
-  // Update an existing book
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: UpdateBookDto,
@@ -55,8 +61,9 @@ export class BooksController {
     return this.booksService.update(id, body);
   }
 
-  // Delete a book
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.LIBRARIAN)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.booksService.remove(id);
   }
