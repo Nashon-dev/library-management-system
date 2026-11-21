@@ -6,18 +6,20 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
 enum Role {
   PATRON
   LIBRARIAN
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(PATRON)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 model Genre {
   id        Int      @id @default(autoincrement())
@@ -31,6 +33,8 @@ model Book {
   id          Int      @id @default(autoincrement())
   title       String
   author      String
+  isbn        String   @unique
+  totalCopies Int
   description String?
   publishedAt DateTime?
   genreId     Int
