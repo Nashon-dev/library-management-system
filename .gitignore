@@ -21,3 +21,7 @@ api/*.tsbuildinfo
 # OS and editor files
 .DS_Store
 .vscode/
+# Frontend environment variables
+client/.env
+client/.env.*
+!client/.env.example
