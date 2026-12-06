@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import BookGrid from '../components/BookGrid'
 import SearchBar from '../components/SearchBar'
