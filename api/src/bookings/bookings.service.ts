@@ -13,6 +13,15 @@ import { CreateBookingDto } from './dto/create-booking.dto.js';
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  // Retrieve available study spaces
+  async findSpaces() {
+    return this.prisma.space.findMany({
+      orderBy: {
+        name: 'asc',
+      },
+    });
+  }
+
   // Create a booking while preventing time conflicts
   async create(userId: number, dto: CreateBookingDto) {
     const startTime = new Date(dto.startTime);
@@ -36,21 +45,20 @@ export class BookingsService {
     }
 
     // Check whether another active booking overlaps this time
-    const conflictingBooking =
-      await this.prisma.booking.findFirst({
-        where: {
-          spaceId: dto.spaceId,
-          status: {
-            not: 'CANCELLED',
-          },
-          startTime: {
-            lt: endTime,
-          },
-          endTime: {
-            gt: startTime,
-          },
+    const conflictingBooking = await this.prisma.booking.findFirst({
+      where: {
+        spaceId: dto.spaceId,
+        status: {
+          not: 'CANCELLED',
         },
-      });
+        startTime: {
+          lt: endTime,
+        },
+        endTime: {
+          gt: startTime,
+        },
+      },
+    });
 
     if (conflictingBooking) {
       throw new ConflictException(
@@ -74,6 +82,52 @@ export class BookingsService {
             email: true,
           },
         },
+      },
+    });
+  }
+
+  // Retrieve bookings within a date range for the weekly calendar
+  async findCalendar(startDate: string, endDate: string) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    if (
+      Number.isNaN(start.getTime()) ||
+      Number.isNaN(end.getTime()) ||
+      start >= end
+    ) {
+      throw new BadRequestException(
+        'Please provide a valid calendar date range.',
+      );
+    }
+
+    return this.prisma.booking.findMany({
+      where: {
+        startTime: {
+          lt: end,
+        },
+        endTime: {
+          gt: start,
+        },
+        status: {
+          not: 'CANCELLED',
+        },
+      },
+      select: {
+        id: true,
+        spaceId: true,
+        startTime: true,
+        endTime: true,
+        status: true,
+        space: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: {
+        startTime: 'asc',
       },
     });
   }

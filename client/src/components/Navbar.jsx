@@ -53,6 +53,10 @@ function Navbar() {
         <Link to="/booking" style={linkStyle}>
           Book a Space
         </Link>
+
+        <Link to="/booking-calendar" style={linkStyle}>
+          Booking Calendar
+        </Link>
       </div>
     </nav>
   );

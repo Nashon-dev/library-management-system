@@ -1,9 +1,9 @@
-
 import {
   Body,
   Controller,
   Get,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -21,6 +21,24 @@ export class BookingsController {
   constructor(
     private readonly bookingsService: BookingsService,
   ) {}
+
+  // Allow authenticated users to view available study spaces
+  @Get('spaces')
+  findSpaces() {
+    return this.bookingsService.findSpaces();
+  }
+
+  // Allow authenticated users to view the weekly booking calendar
+  @Get('calendar')
+  findCalendar(
+    @Query('startDate') startDate: string,
+    @Query('endDate') endDate: string,
+  ) {
+    return this.bookingsService.findCalendar(
+      startDate,
+      endDate,
+    );
+  }
 
   // Authenticated users can create bookings
   @Post()

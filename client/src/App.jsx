@@ -8,6 +8,7 @@ import ReadingListPage from './pages/ReadingListPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import SpaceBookingPage from './pages/SpaceBookingPage';
+import BookingCalendarPage from './pages/BookingCalendarPage';
 
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -29,12 +30,21 @@ function App() {
         {/* Reading list */}
         <Route path="/reading-list" element={<ReadingListPage />} />
 
-        {/* Protected booking route */}
+        {/* Protected booking routes */}
         <Route
           path="/booking"
           element={
             <ProtectedRoute>
               <SpaceBookingPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/booking-calendar"
+          element={
+            <ProtectedRoute>
+              <BookingCalendarPage />
             </ProtectedRoute>
           }
         />
