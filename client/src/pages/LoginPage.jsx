@@ -102,6 +102,10 @@ function LoginPage() {
             required
             style={{ display: 'block', width: '100%', padding: '10px' }}
           />
+
+          <p style={{ textAlign: 'right', marginTop: '8px' }}>
+            <Link to="/forgot-password">Forgot Password?</Link>
+          </p>
         </div>
 
         <button type="submit" disabled={loading}>
