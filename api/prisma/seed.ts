@@ -11,8 +11,20 @@ const prisma = new PrismaClient({
   adapter,
 });
 
+function normalize(value: string): string {
+  return value
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function bookKey(title: string, author: string): string {
+  return `${normalize(title)}::${normalize(author)}`;
+}
+
 async function main() {
-  // 1. Create or update book genres
+  // 1. Create or verify genres
   const fiction = await prisma.genre.upsert({
     where: { name: 'Fiction' },
     update: {},
@@ -39,7 +51,6 @@ async function main() {
 
   // 2. Define sample books
   const books = [
-    // Fiction
     {
       isbn: 'LIB-FIC-001',
       title: 'Things Fall Apart',
@@ -72,8 +83,6 @@ async function main() {
       totalCopies: 6,
       genreId: fiction.id,
     },
-
-    // Science
     {
       isbn: 'LIB-SCI-001',
       title: 'A Brief History of Time',
@@ -106,8 +115,6 @@ async function main() {
       totalCopies: 2,
       genreId: science.id,
     },
-
-    // History
     {
       isbn: 'LIB-HIS-001',
       title: 'The Art of War',
@@ -140,8 +147,6 @@ async function main() {
       totalCopies: 4,
       genreId: history.id,
     },
-
-    // Technology
     {
       isbn: 'LIB-TEC-001',
       title: 'Clean Code',
@@ -168,41 +173,62 @@ async function main() {
     },
   ];
 
-  // 3. Insert or update books without creating duplicates
+  // 3. Load existing catalogue identifiers
+  const existingBooks = await prisma.book.findMany({
+    select: {
+      isbn: true,
+      title: true,
+      author: true,
+    },
+  });
+
+  const existingIsbns = new Set(
+    existingBooks.map((book) => book.isbn),
+  );
+
+  const existingBookKeys = new Set(
+    existingBooks.map((book) => bookKey(book.title, book.author)),
+  );
+
+  // 4. Insert only books that do not already exist
   let insertedCount = 0;
-  let updatedCount = 0;
+  let skippedCount = 0;
 
   for (const book of books) {
-    const existingBook = await prisma.book.findUnique({
-      where: { isbn: book.isbn },
-      select: { id: true },
-    });
+    const key = bookKey(book.title, book.author);
 
-    await prisma.book.upsert({
-      where: { isbn: book.isbn },
-      update: book,
-      create: book,
-    });
-
-    if (existingBook) {
-      updatedCount++;
-    } else {
-      insertedCount++;
+    if (
+      existingIsbns.has(book.isbn) ||
+      existingBookKeys.has(key)
+    ) {
+      skippedCount++;
+      continue;
     }
+
+    await prisma.book.create({
+      data: book,
+    });
+
+    // Update the sets immediately to prevent duplicates
+    // within the same seed execution.
+    existingIsbns.add(book.isbn);
+    existingBookKeys.add(key);
+
+    insertedCount++;
   }
 
-  // 4. Display seeding results
+  // 5. Display results
   console.log('Database seeding completed successfully!');
   console.log(`New books added: ${insertedCount}`);
-  console.log(`Existing books updated: ${updatedCount}`);
-  console.log('Genres created or verified: 4');
+  console.log(`Existing books skipped: ${skippedCount}`);
+  console.log(`Genres created or verified: 4`);
   console.log(`Total sample books processed: ${books.length}`);
 }
 
 main()
   .catch((error) => {
     console.error('Error seeding database:', error);
-    process.exit(1);
+    process.exitCode = 1;
   })
   .finally(async () => {
     await prisma.$disconnect();
